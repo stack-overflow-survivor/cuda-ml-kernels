@@ -1,66 +1,46 @@
-# ⚡ CUDA ML Kernels
+# CUDA ML Kernels
 
-> Production-grade GPU optimization for deep learning. Get 10-100x speedups on transformer operations.
+Provides CUDA kernels for Flash Attention, fused LayerNorm and GELU, INT8 quantization, and tiled GEMM.
 
-![License](https://img.shields.io/badge/License-MIT-blue.svg)
-![CUDA](https://img.shields.io/badge/CUDA-11.0+-green.svg)
-![Python](https://img.shields.io/badge/Python-3.7+-blue.svg)
+**Status:** Research code | **Stack:** CUDA, Python, Streamlit | **Run:** `streamlit run app.py`
 
----
+[Capabilities](#core-capabilities) · [Quickstart](#quickstart) · [Benchmarks](#benchmarks-and-evaluation)
 
-## 🎯 The Problem We Solved
+## The Problem
 
-Running transformers on GPU is **slow**. Every millisecond counts in production. We built 4 custom CUDA kernels that fix the bottlenecks:
+Transformer operations place heavy load on GPU memory and compute. This repo holds four custom CUDA kernels for attention, normalization with GELU, INT8 quantization, and matrix multiplication.
 
-| Problem | Before | After | Improvement |
-|---------|--------|-------|-------------|
-| 🔴 Attention is slow | 45.2 ms | 4.8 ms | **9.4x faster** |
-| 🔴 LayerNorm + GELU wastes compute | 3.2 ms | 1.8 ms | **1.8x faster** |
-| 🔴 Models too large for inference | 100% memory | 25% memory | **75% reduction** |
-| 🔴 Matrix multiply not optimized | 45 ms | 15 ms | **3x faster** |
+## Core Capabilities
 
----
-
-## ✨ What's Inside
-
-### 1. ⚡ Flash Attention v2
-The fastest attention implementation. Used by OpenAI, Meta, Anthropic.
+### Flash Attention v2
+Attention computed in blocks to limit memory traffic.
 
 **What it does:**
-- Computes attention in memory-efficient blocks
-- 10-100x faster than standard attention
-- Handles sequences up to 32K tokens
+* **Blocked computation**: computes attention in memory efficient blocks
 
-### 2. 🔗 Fused LayerNorm + GELU
-Two operations, one kernel. Zero intermediate memory.
+### Fused LayerNorm + GELU
+Two operations in one kernel.
 
 **What it does:**
-- Normalizes activations + applies GELU in one pass
-- 1.8x faster than PyTorch
-- Single-pass computation
+* **Fused pass**: normalizes activations and applies GELU in one pass
 
-### 3. 📊 INT8 Quantization
-Shrink models. Keep accuracy.
+### INT8 quantization
+Store weights in INT8 form.
 
 **What it does:**
-- Convert FP32 → INT8 (4x smaller)
-- Per-tensor or per-channel support
-- <1% accuracy loss on inference
+* **Conversion**: converts FP32 values to INT8
+* **Scaling modes**: supports per tensor and per channel scaling
 
-### 4. 🧮 Optimized GEMM
-Hand-tuned matrix multiplication.
+### Optimized GEMM
+Hand tuned matrix multiplication.
 
 **What it does:**
-- Shared memory blocking strategy
-- Approaches cuBLAS performance
-- 2-5x faster than basic BLAS
+* **Shared memory tiling**: uses a shared memory blocking strategy
 
----
-
-## 🚀 Quick Start
+## Quickstart
 
 ```bash
-git clone https://github.com/data-geek-astronomy/cuda-ml-kernels.git
+git clone https://github.com/stack-overflow-survivor/cuda-ml-kernels.git
 cd cuda-ml-kernels
 pip install torch numpy pybind11
 mkdir build && cd build
@@ -69,50 +49,31 @@ make -j$(nproc)
 pip install ..
 ```
 
-## 30-Second Example
+## Example
 
 ```python
 import numpy as np
 import cuda_ml_kernels_py as cuda
 
-# Flash Attention - 9x faster
+# Flash Attention
 Q = np.random.randn(2, 512, 64).astype(np.float32)
 K = np.random.randn(2, 512, 64).astype(np.float32)
 V = np.random.randn(2, 512, 64).astype(np.float32)
 
 output = cuda.flash_attention_forward(Q, K, V, scale=0.125)
-# That's it! 9x faster than PyTorch
+# Output holds the attention result
 ```
 
----
+## Benchmarks And Evaluation
 
-## 📊 Benchmarks
+No benchmark results are recorded in this repo. The test file is a placeholder, so speedup and memory claims from earlier drafts were removed until a recorded run is added.
 
-**Flash Attention**: 9.4x speedup  
-**LayerNorm + GELU**: 1.8x speedup  
-**Quantization**: 75% memory reduction  
-**GEMM**: 3x speedup  
+## Why This Matters
 
----
+* **Kernel coverage**: attention, fused normalization, quantization, and GEMM in one repo
+* **Python bindings**: kernels are callable from Python through the binding layer
 
-## 🏆 Why This Matters
-
-- **Production-ready**: Tested, documented, benchmarked
-- **Real performance**: 10-100x speedups (not theoretical)
-- **Cost reduction**: 75% cheaper inference with quantization
-- **Open source**: MIT License
-
----
-
-## 📚 Documentation
-
-- **[Interactive Demo](https://huggingface.co/spaces/data-geek-astronomy/cuda-ml-kernels)** - Try it live
-- **[Architecture](ARCHITECTURE.md)** - Technical deep dive
-- **[Quick Start](QUICK_START.md)** - Full setup guide
-
----
-
-## 🔬 API Reference
+## API Reference
 
 ```python
 # Flash Attention
@@ -128,14 +89,6 @@ quantized, scales = cuda.quantize_int8(data, per_channel=False)
 result = cuda.gemm_tiled(A, B, C, alpha=1.0, beta=0.0)
 ```
 
----
+Built by Aravind Kumar. More systems at github.com/stack-overflow-survivor
 
-## 📄 License
-
-MIT License - Use freely in your projects
-
----
-
-**Built with ❤️ for the GPU community.**
-
-[⭐ Star us on GitHub](https://github.com/data-geek-astronomy/cuda-ml-kernels) | [Try the Demo](https://huggingface.co/spaces/data-geek-astronomy/cuda-ml-kernels)
+Part of a public AI engineering portfolio covering serving, agents, retrieval, and evaluation.
